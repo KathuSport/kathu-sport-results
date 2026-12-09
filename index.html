@@ -607,7 +607,7 @@ function makeImage(cb){
  /* header band with the badge's check pattern */
  x.save();x.beginPath();x.rect(BW,BW,W-2*BW,128);x.clip();for(var i=0;i*25<W;i++)for(var j=0;j<6;j++){if((i+j)%2===0){x.fillStyle=GOLD;x.fillRect(BW+i*25,BW+j*25,25,25);}}x.fillStyle=BLUE;x.fillRect(BW,BW,W-2*BW,128);x.restore();
  if(logoImg.complete&&logoImg.naturalWidth){var lh=104,lw=lh*logoImg.naturalWidth/logoImg.naturalHeight;x.drawImage(logoImg,BW+28,BW+12,lw,lh);}
- x.textAlign="left";x.fillStyle=GOLD;x.font="800 40px "+FONT;x.fillText("LAERSKOOL KATHU PRIMARY",BW+170,BW+58);
+ x.textAlign="left";
  x.fillStyle="#fff";var nm=s.name.en&&s.name.af&&s.name.af!==s.name.en?(s.name.en+" / "+s.name.af):(s.name.en||s.name.af);
  var evk=st.vals.event,evt=(cfg.show.event&&evk)?cfg.text[EVKEY[evk]]:null;
  if(evt){var evs=(evt.en&&evt.af&&evt.af!==evt.en)?(evt.en+" / "+evt.af):(evt.en||evt.af);nm=nm+"  \u2022  "+evs;}
@@ -617,7 +617,8 @@ function makeImage(cb){
   x.fillStyle="#fff";var fs=fitText(x,nm.toUpperCase(),W-2*BW-200,28,"700",16);x.font="700 "+fs+"px "+FONT;x.fillText(nm.toUpperCase(),BW+170,BW+82);
   x.fillStyle=GOLD;var fn=fitText(x,evn.toUpperCase(),W-2*BW-200,28,"800",16);x.font="800 "+fn+"px "+FONT;x.fillText(evn.toUpperCase(),BW+170,BW+114);
  }else{
-  var fs=fitText(x,nm.toUpperCase(),W-2*BW-200,32,"700",20);x.font="700 "+fs+"px "+FONT;x.fillText(nm.toUpperCase(),BW+170,BW+94);
+  x.fillStyle=GOLD;x.font="800 40px "+FONT;x.fillText("LAERSKOOL KATHU PRIMARY",BW+170,BW+58);
+  x.fillStyle="#fff";var fs=fitText(x,nm.toUpperCase(),W-2*BW-200,32,"700",20);x.font="700 "+fs+"px "+FONT;x.fillText(nm.toUpperCase(),BW+170,BW+94);
   x.fillStyle=AMBER;x.fillRect(BW+170,BW+106,260,6);
  }
  /* team photo */
