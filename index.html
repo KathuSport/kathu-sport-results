@@ -112,6 +112,8 @@ label.photo .t b{display:block;color:var(--ink);font-size:16px}
 .openov.on{display:block}.openov .bx{max-width:460px;margin:8vh auto 0}.openov h2{color:#FFD200;margin:0 0 10px;font-size:22px}
 .openov p{line-height:1.45;margin:8px 0}.openov button{display:block;width:100%;margin:12px 0 0;padding:15px;border:0;border-radius:10px;font-size:17px;font-weight:700;background:#FFD200;color:#10069F}
 .openov button.sec{background:transparent;color:#fff;border:2px solid #fff}.openov textarea{display:none;width:100%;height:70px;margin-top:10px;border-radius:8px;padding:8px;font-size:14px}
+.seg.evg{grid-template-columns:repeat(2,1fr)}
+.seg button.ev[aria-pressed=true]{background:var(--gold);color:var(--blue);border-color:var(--blue);box-shadow:0 0 0 3px var(--blue)}
 </style>
 </head>
 <body>
@@ -158,13 +160,19 @@ label.photo .t b{display:block;color:var(--ink);font-size:16px}
 "won":{"en":"Won","af":"Gewen"},
 "draw":{"en":"Draw","af":"Gelykop"},
 "lost":{"en":"Lost","af":"Verloor"},
-"sec0":{"en":"Choose the sport","af":"Kies die sport"},
+"sec0":{"en":"Choose the event and sport","af":"Kies die byeenkoms en sport"},
 "sec1":{"en":"Match details","af":"Wedstrydbesonderhede"},
 "sec2":{"en":"Result","af":"Uitslag"},
 "sec3":{"en":"Outstanding achievements","af":"Uitstaande prestasies"},
 "sec4":{"en":"Coaches","af":"Afrigters"},
-"slogan":{"en":"#Ysters","af":"#Ysters"}},
+"slogan":{"en":"#Ysters","af":"#Ysters"},
+"evSportsday":{"en":"Sports day","af":"Sportdag"},
+"evTournament":{"en":"Tournament","af":"Toernooi"},
+"evLeague":{"en":"League game","af":"Ligawedstryd"},
+"evFriendly":{"en":"Friendly game","af":"Vriendskaplike wedstryd"}},
 "labels":{
+"event":{"en":"Type of event","af":"Tipe byeenkoms"},
+"eventName":{"en":"Tournament or event name (optional)","af":"Naam van toernooi of byeenkoms (opsioneel)"},
 "photoTeam":{"en":"Team photo","af":"Spanfoto"},
 "photoTeam2":{"en":"Team photo 2 (optional)","af":"Spanfoto 2 (opsioneel)"},
 "photoTeam3":{"en":"Team photo 3 (optional)","af":"Spanfoto 3 (opsioneel)"},
@@ -189,7 +197,7 @@ label.photo .t b{display:block;color:var(--ink);font-size:16px}
 "achievement3":{"en":"Achiever 3 - outstanding achievement","af":"Presteerder 3 - uitstaande prestasie"},
 "coach1":{"en":"Coach","af":"Afrigter"},
 "coach2":{"en":"Second coach (only if there is one)","af":"Tweede afrigter (net as daar een is)"}},
-"show":{"photoTeam":true,"photoTeam2":true,"photoTeam3":true,"date":true,"place":true,"opp":true,"team":true,"tAge":true,"tLet":true,"oAge":true,"oLet":true,"outcome":true,"score":true,"photoBest":true,"bestName":true,"achievement":true,"photoBest2":true,"bestName2":true,"achievement2":true,"photoBest3":true,"bestName3":true,"achievement3":true,"coach1":true,"coach2":true},
+"show":{"event":true,"eventName":true,"photoTeam":true,"photoTeam2":true,"photoTeam3":true,"date":true,"place":true,"opp":true,"team":true,"tAge":true,"tLet":true,"oAge":true,"oLet":true,"outcome":true,"score":true,"photoBest":true,"bestName":true,"achievement":true,"photoBest2":true,"bestName2":true,"achievement2":true,"photoBest3":true,"bestName3":true,"achievement3":true,"coach1":true,"coach2":true},
 "sports":[
 {"id":"rugby","name":{"en":"Rugby","af":"Rugby"},"main":"#10069F","accent":"#FFD200"},
 {"id":"netball","name":{"en":"Netball","af":"Netbal"},"main":"#FFD200","accent":"#10069F"},
@@ -211,6 +219,8 @@ var logoImg=new Image();logoImg.src=LOGO;
 var APPURL="";
 var BLUE="#10069F",GOLD="#FFD200",RED="#DE3848",WHITE="#FFFFFF",NAVY=BLUE,DEEP=BLUE,AMBER=RED,PALETTE=[GOLD,BLUE,RED,WHITE];
 var FIELDS=[
+{id:"event",type:"event",sec:0},
+{id:"eventName",type:"text",sec:0,opt:1,ph:"e.g. Vali la Rue Tournament"},
 {id:"photoTeam",grp:"photoTeam",type:"photo",sec:1,fw:920,fh:545,mode:"fit"},
 {id:"photoTeam2",grp:"photoTeam",type:"photo",sec:1,fw:920,fh:545,mode:"fit",opt:1},
 {id:"photoTeam3",grp:"photoTeam",type:"photo",sec:1,fw:920,fh:545,mode:"fit",opt:1},
@@ -461,6 +471,15 @@ function buildForm(){
     pkx.appendChild(pbx);rec.picks[v]=pbx;
    });
    wrap.appendChild(lab);wrap.appendChild(pkx);
+  }else if(f.type==="event"){
+   lab=h("div",{class:"lab"});
+   var evg=h("div",{class:"seg evg",role:"group","aria-label":"Type of event"});rec.btns={};
+   ["sportsday","tournament","league","friendly"].forEach(function(k){
+    var eb=h("button",{type:"button",class:"ev","aria-pressed":"false"});
+    eb.addEventListener("click",function(){st.vals.event=k;refreshEvent();clearErr("event");progress();});
+    evg.appendChild(eb);rec.btns[k]=eb;
+   });
+   wrap.appendChild(lab);wrap.appendChild(evg);
   }else if(f.type==="outcome"){
    lab=h("div",{class:"lab"});
    var seg=h("div",{class:"seg",role:"group","aria-label":"Won, draw or lost"});rec.btns={};
@@ -480,7 +499,10 @@ function buildForm(){
   }
   rec.lab=lab;
   wrap.appendChild(h("div",{class:"msg",text:"Please complete this. / Voltooi asseblief hierdie."}));
-  fieldEls[f.id]=rec;secBox[f.sec].card.appendChild(wrap);
+  fieldEls[f.id]=rec;
+  if(f.id==="event"){var ch=$("chips"),sl0=h("div",{class:"field"},[h("div",{class:"lab",text:"Sport / Sportsoort"})]);window.__sl0=sl0;ch.parentNode.insertBefore(wrap,ch);ch.parentNode.insertBefore(sl0,ch);}
+  else if(f.id==="eventName"){window.__sl0.parentNode.insertBefore(wrap,window.__sl0);}
+  else secBox[f.sec].card.appendChild(wrap);
  });
 }
 function refreshThumb(f){
@@ -491,6 +513,8 @@ function refreshThumb(f){
 }
 function refreshPicks(){FIELDS.forEach(function(f){if(f.type!=="age"&&f.type!=="letter")return;var r=fieldEls[f.id];
  Object.keys(r.picks).forEach(function(k){var b=r.picks[k];b.textContent=f.type==="age"?cfg.text.agePre.en+k:k;b.setAttribute("aria-pressed",String(st.vals[f.id])===k?"true":"false");});});}
+var EVKEY={sportsday:"evSportsday",tournament:"evTournament",league:"evLeague",friendly:"evFriendly"};
+function refreshEvent(){var r=fieldEls.event;Object.keys(EVKEY).forEach(function(k){r.btns[k].textContent=bi(cfg.text[EVKEY[k]]);r.btns[k].setAttribute("aria-pressed",st.vals.event===k?"true":"false");});}
 function refreshOutcome(){var r=fieldEls.outcome;["won","draw","lost"].forEach(function(k){r.btns[k].setAttribute("aria-pressed",st.vals.outcome===k?"true":"false");});}
 function chipIcon(s){var c=document.createElement("canvas");c.width=76;c.height=76;var x=c.getContext("2d");x.fillStyle=s.main;x.beginPath();x.arc(38,38,38,0,7);x.fill();x.lineWidth=5;x.strokeStyle=s.accent;x.beginPath();x.arc(38,38,33,0,7);x.stroke();x.lineWidth=2;x.strokeStyle=BLUE;x.beginPath();x.arc(38,38,37,0,7);x.stroke();icon(x,s.id,38,38,19,s.accent,s.main);return c;}
 function renderChips(){
@@ -513,7 +537,7 @@ function applyText(){
  });
  ["won","draw","lost"].forEach(function(k){var b=fieldEls.outcome.btns[k];b.textContent=bi(t[k]);});
  $("logoTop").src=LOGO;$("foot").textContent=cfg.text.slogan.en;
- renderChips();refreshOutcome();refreshPicks();progress();
+ renderChips();refreshOutcome();refreshEvent();refreshPicks();progress();
 }
 function clearErr(id){var r=fieldEls[id];if(r)r.wrap.classList.remove("err");}
 function isDone(f){
@@ -585,8 +609,17 @@ function makeImage(cb){
  if(logoImg.complete&&logoImg.naturalWidth){var lh=104,lw=lh*logoImg.naturalWidth/logoImg.naturalHeight;x.drawImage(logoImg,BW+28,BW+12,lw,lh);}
  x.textAlign="left";x.fillStyle=GOLD;x.font="800 40px "+FONT;x.fillText("LAERSKOOL KATHU PRIMARY",BW+170,BW+58);
  x.fillStyle="#fff";var nm=s.name.en&&s.name.af&&s.name.af!==s.name.en?(s.name.en+" / "+s.name.af):(s.name.en||s.name.af);
- var fs=fitText(x,nm.toUpperCase(),W-2*BW-200,32,"700",20);x.font="700 "+fs+"px "+FONT;x.fillText(nm.toUpperCase(),BW+170,BW+94);
- x.fillStyle=AMBER;x.fillRect(BW+170,BW+106,260,6);
+ var evk=st.vals.event,evt=(cfg.show.event&&evk)?cfg.text[EVKEY[evk]]:null;
+ if(evt){var evs=(evt.en&&evt.af&&evt.af!==evt.en)?(evt.en+" / "+evt.af):(evt.en||evt.af);nm=nm+"  \u2022  "+evs;}
+ var evn=V("eventName");
+ if(evn){
+  x.fillStyle=GOLD;x.font="800 38px "+FONT;x.fillText("LAERSKOOL KATHU PRIMARY",BW+170,BW+48);
+  x.fillStyle="#fff";var fs=fitText(x,nm.toUpperCase(),W-2*BW-200,28,"700",16);x.font="700 "+fs+"px "+FONT;x.fillText(nm.toUpperCase(),BW+170,BW+82);
+  x.fillStyle=GOLD;var fn=fitText(x,evn.toUpperCase(),W-2*BW-200,28,"800",16);x.font="800 "+fn+"px "+FONT;x.fillText(evn.toUpperCase(),BW+170,BW+114);
+ }else{
+  var fs=fitText(x,nm.toUpperCase(),W-2*BW-200,32,"700",20);x.font="700 "+fs+"px "+FONT;x.fillText(nm.toUpperCase(),BW+170,BW+94);
+  x.fillStyle=AMBER;x.fillRect(BW+170,BW+106,260,6);
+ }
  /* team photo */
  var py=BW+150,pw=W-2*BW-24,ph=TH(),px=(W-pw)/2;
  x.fillStyle=GOLD;rr(x,px-8,py-8,pw+16,ph+16,18);x.fill();
@@ -685,7 +718,7 @@ $("newBtn").addEventListener("click",function(){
  if(!newArm){newArm=true;this.textContent="Press again to clear everything / Druk weer om alles skoon te maak";return;}
  newArm=false;this.textContent="Start a new result / Begin 'n nuwe uitslag";
  st.vals={};st.photos={};GN={};TOUCH={};FIELDS.forEach(function(f){var r=fieldEls[f.id];if(r.inp)r.inp.value="";if(f.type==="photo")refreshThumb(f);});
- refreshOutcome();refreshPicks();progress();$("result").classList.remove("on");$("form").classList.remove("hide");window.scrollTo(0,0);
+ refreshOutcome();refreshEvent();refreshPicks();progress();$("result").classList.remove("on");$("form").classList.remove("hide");window.scrollTo(0,0);
 });
 
 function initAdmin(){}
