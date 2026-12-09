@@ -1,1 +1,0 @@
-# kathu-sport-results
